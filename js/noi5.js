@@ -9,7 +9,7 @@ for (const [k, l] of Object.entries({
   giao_h: [0, 1, 5], giao_xay: [0, 1], giao_h_cung: [2, 4, 5, 6], hoi_h: [1, 2, 3, 4], hoi_xay: [1, 2, 3, 6, 8], hoi_loi: [0, 1, 2], hoi_cs: [1, 2], hoi_qb: [1], chung_xay: [2, 3, 5, 6, 7, 11], chung_h: [3, 4, 5, 6, 9], chung_cs: [0, 1, 3],
   xong: [1, 3, 7], mua: [0, 2, 3, 5, 6, 7, 9], nong: [1, 4, 5, 6], sang_t2: [0, 1, 5, 6], sang_t6: [1, 3, 5], ve_tuan: [1, 3, 4], ru_cafe: [0, 5], ru_bong: [5]
 })) for (const i of l) LOI[k][i].bo = 1;
-const themTR = (k, t) => { for (const d of t.trim().split('\n')) { const m = /^([ST]):\s*(.*)$/.exec(d.trim()); C(k, m ? m[2] : d.trim(), { zz: 1, tr: 1, ...(m ? (m[1] === 'S' ? { sep: 1 } : { toi: 1 }) : {}) }); } };
+const themTR = (k, t) => { for (const d of t.trim().split('\n')) { const m = /^([ST]):\s*(.*)$/.exec(d.trim()); C(k, k === 'ship_toi' || k === 'ship_di' ? d.trim().split('|').map((x, i) => (i % 2 ? '0>' : '3>') + x).join('|') /* 3 là shipper */ : m ? m[2] : d.trim(), { zz: 1, tr: 1, ...(m ? (m[1] === 'S' ? { sep: 1 } : { toi: 1 }) : {}) }); } };
 
 themTR('dua', `
 Cơm nước gì chưa người đẹp?|Rồi. Muốn mượn gì?|Dịch cabin giỏi vậy. Cho mượn cục sạc.
@@ -279,3 +279,209 @@ Lương về rồi {b}, tui giàu được hai tiếng.|Sao có hai tiếng?|Ti�
 S: Dạ sếp, lương về rồi, em với cái ví làm hòa rồi ạ.|Trước đó giận hả?|Dạ nó ghost em từ giữa tháng.
 `);
 for (const m of LOI.hoi_qb) if (m.tr && m.l.some(x => x[1].includes('{d}'))) m.khi = c => c.p && c.p.d >= 1; // chưa có ai mới thì đừng khoe
+
+/* Đợt lọc hai (người chơi chê "Để đúng giờ là phóng, khỏi bị chuột rút", "Vậy thêm cho mình một ly"):
+   bỏ câu hỏi đáp cho có, câu ví von gượng, câu báo việc không có gì vui. Số là chỗ của đoạn trong LOI. */
+for (const [k, l] of Object.entries({
+  sang: [1, 5, 17, 18, 24, 25, 29, 34, 36, 39, 40, 42, 43, 44, 45, 46, 53, 57, 58, 59, 60], sangtre: [1, 2, 5], sangmua: [0, 1, 3, 4, 5, 6, 7, 8, 9, 11], sangluong: [0, 4, 5, 7, 8], sang_t2: [2, 4, 7, 8, 11], sang_t6: [0, 4],
+  dat_nuoc: [0, 1, 5, 6, 8], ship_toi: [1, 2, 3, 5], ship_di: [1, 2, 3, 4], ship_nham: [1, 5, 6, 8, 10, 11, 12, 17, 18, 19, 20, 21], tra: [1, 3, 4],
+  ve: [4, 5, 9, 10, 15, 17, 22, 26, 27, 28, 29], ve_mua: [0, 1, 2, 4, 5, 6], ve_tuan: [0, 2, 5, 7, 11], ve_ot: [0, 1, 2, 4, 5], ot: [1, 10, 11, 12, 13],
+  trua_di: [0, 1, 7, 8, 9, 12, 14, 15], trua_o: [1, 2, 3, 8, 9, 13], trua_mua: [2, 4, 6, 7], ru_cafe: [1, 3, 4, 7], ru_lanh: [0, 1, 2], ru_nuoc: [0, 3, 4], ru_vuon: [0, 1, 3],
+  giao_h: [6, 7, 8, 14], giao_h_cung: [0, 1, 3, 9, 12], giao_xay: [3, 8], giao_xay_cung: [0, 1, 4], giao_loi: [0, 3], giao_qb: [0, 1, 2], giao_cs: [0, 1, 4], giao_la: [1, 2, 3, 5, 7], xong: [0, 4, 6, 8, 9], nhan: [0, 4],
+  hoi_h: [0, 5, 7], hoi_xay: [0, 4, 7, 10], hoi_loi: [3], hoi_qb: [0, 2, 3], chung_xay: [0, 1, 8, 14], chung_h: [1, 7, 8, 12], chung_loi: [0, 1, 3], chung_qb: [0, 1, 2, 4], chung_cs: [2],
+  ranh: [0, 2, 4, 8, 9, 10], met: [0, 3, 5, 6, 7], buon: [5, 6, 7], mua: [1, 4, 8, 11], nong: [0, 2, 3, 7], meo: [2], bongxong: [1, 4, 5], ru_bong: [0, 4],
+  ve_xong: [0, 1, 2], sangqua_xong: [0, 2, 3], sangqua_ot: [1, 2, 3], ve_met: [0, 1, 2], loinhieu: [2, 4], hetloi: [2], nangcap: [2, 4, 5, 6], up: [0, 3], thuong: [3], giao_mai: [2, 3, 4], giao_trua: [0, 2], sanghan: [0, 2, 4],
+  dai: [2, 5, 6, 20, 42, 48, 58, 60, 63, 69], dua: [2, 4, 5, 12, 15, 24, 25, 28, 31, 34, 53, 61, 64, 66, 67, 71, 74, 80, 81, 88, 94]
+})) for (const i of l) LOI[k][i].bo = 1;
+for (const c of ['dài dài như miếng chả', 'Chắc mới bị seen không trả lời', 'giờ em là món luộc', 'đang khổ, sắp có plot twist', 'Nó báo lỗi. Red flag', 'Flex cái giường', 'bụng trống suy không sâu', 'nghĩ tới rau', 'Dạ có cơn buồn ngủ', 'hai cái gánh hàng rong', 'Deadline thì vẫn đỏ', 'Tội nghiệp, tui thả tim', 'Nữ hoàng hay cây kem']) for (const l of Object.values(LOI)) for (const m of l) if (m.tr && m.l.some(x => x[1].includes(c))) m.bo = 1;
+
+themTR('dat_nuoc', `
+S: Sếp ơi, em đặt trà sữa nha, sếp uống gì ạ?|Ai trả?|Dạ em hỏi sếp uống gì là em trả lời luôn rồi đó sếp.
+Đặt nước không {b}? Tui có mã giảm hai chục.|Mã đó đơn tối thiểu hai trăm.|Biết vậy mới rủ cả phòng, sống tập thể mà.
+Hôm nay tui cai trà sữa.|Tui đang gom đơn nè.|Size lớn, full topping. Mai cai.
+T: {x} đặt nước nha, ai uống gì?|Dạ sếp trả hay chia tiền ạ?|{x} trả.|Dạ vậy cho em đổi size lớn.
+Ai đặt nước mà ghi chú dài như viết văn vậy?|Tui. "Ít đá, ít ngọt, anh shipper đi cẩn thận".|Ê dễ thương vậy, green flag nha.
+`);
+themTR('ship_toi', `
+Alo, đơn của {cty}, ly nào cũng ghi tên "Người đẹp" là sao?|Dạ em nè!|Trời, giơ tay lẹ hơn tui dựng xe luôn.
+Nước tới nè mấy guộc, nay ai là người trả tiền?|Dạ trả online rồi anh.|Hèn chi mặt ai cũng thảnh thơi.
+Ship tới rồi! Mấy guộc chạy ra lẹ hơn tui chạy xe nữa.|Tụi em canh bản đồ từ lúc anh còn ở quán.|Hèn gì tui thấy nhột nhột.
+`);
+themTR('ship_di', `
+Tui đi nha, nhớ cho năm sao đó.|Dạ năm sao, thêm nhận xét "anh shipper slay".|Slay là gì cũng được, miễn đừng trừ điểm tui.
+Thôi tui chạy, mai uống nữa không?|Dạ mai tụi em cai.|Ừ, hôm bữa cũng nói vậy. Mai gặp.
+`);
+themTR('ship_nham', `
+Ai uống ly của tui rồi?|Đâu có.|Son dính trên ống hút kìa {b}.|...Đã làm gì đâu, đã chạm vào đâu.
+{b} cầm ly tui kìa!|Sao biết ly {a}?|Ly tui ghi "không đường", mà mặt {b} đang nhăn.
+Sao ly tui vơi một nửa vậy?|Chắc bay hơi.|Bay hơi luôn trân châu hả {b}?
+S: Dạ sếp ơi, ly đó của em.|Trên nắp đâu có tên.|Dạ có, sếp xé mất tem rồi còn đâu.|Rồi rồi, mai {x} đền hai ly.
+Ly này không đường hả? Nhạt như tin nhắn của crush.|Của tui đó.|Ủa vậy {b} uống cái này tự nguyện luôn hả?
+`);
+themTR('tra', `
+Sếp bao trà sữa kìa {b}!|Có âm mưu gì không?|Kệ, uống trước, thao túng tâm lý tính sau.
+S: Dạ em cảm ơn sếp, trà sữa này chữa lành dữ lắm.|Vậy chiều làm việc nha.|Dạ sếp vừa làm em bệnh lại.
+`);
+themTR('ve', `
+{b} dọn đồ lẹ dữ, còn mười phút mà.|Tui dọn từ ba giờ lận.|Nhân viên của năm đây rồi.
+Về tới nhà là tui học tiếng Anh liền.|App nó nhắc {a} mấy ngày rồi?|Bốn chục ngày. Giờ nó nhắn "thôi bỏ đi bạn".
+Mai gặp nha {b}, đừng nhớ tui quá.|Mai {a} nghỉ luôn cũng được.|Phũ vậy mà nãy mượn tui cục sạc.
+S: Dạ em về nha sếp.|Ủa còn năm phút.|Dạ em đi chậm, ra tới cửa là vừa.
+S: Sếp ơi hết giờ rồi, sếp ngồi đó ai dám về.|Về đi, {x} có cản đâu.|Dạ sếp không cản, mà sếp ngước lên nhìn.
+T: Mai nhớ đi đúng giờ nha em.|Dạ sếp yên tâm.|Hôm qua cũng nói câu này.|Dạ câu đó còn hạn sử dụng mà sếp.
+`);
+themTR('ve_mua', `
+Mưa vầy {b} về bằng gì?|Đặt xe, mà giá nó nhân ba rồi.|Vậy ở lại đi, tui ngồi chê giá chung với {b}.
+{b} cho tui đi ké áo mưa cánh dơi nha.|Được, mà ngồi sau không thấy đường đâu.|Tui quen rồi, đời tui có khi nào thấy đường.
+S: Dạ sếp có áo mưa không, em mượn.|Có một cái thôi.|Dạ vậy sếp đi taxi cho sang, em mặc giùm sếp.
+`);
+themTR('ve_tuan', `
+Cuối tuần {b} làm gì?|Không làm gì hết.|Cho tui đi chung với.
+T: Cuối tuần có kế hoạch gì không em?|Dạ có, em rủ bạn đi biển.|Vui vậy.|Dạ nhóm chat bàn từ năm ngoái rồi sếp, dự án ma đó.
+S: Dạ sếp ơi, cuối tuần em tắt điện thoại nha.|Lỡ có việc gấp?|Dạ gấp thì sếp gấp lại, thứ Hai em mở ra.
+`);
+themTR('ve_ot', `
+Tui về trước nha {b}, thương lắm.|Thương thì ở lại phụ.|Thương vừa thôi, bai.
+{b} ở lại hả, có cần tui ở chung không?|Cần.|Ủa, tui hỏi xã giao mà.
+`);
+themTR('ot', `
+{b} chụp hình chi vậy?|Đăng story "vẫn còn ở công ty".|Đăng xong rồi về hả?|Đăng xong ngồi chờ người ta thương.
+T: Tối rồi, để {x} đặt đồ ăn, ăn gì em?|Dạ gì cũng được sếp.|Vậy cháo trắng nha.|Dạ... gì cũng được trừ câu vừa rồi.
+{a} nè, người ta tan làm hết rồi đó.|Đừng nói nữa, tui đang fomo cái giường.|Vậy bấm lưu lẹ rồi mình chạy.
+`);
+themTR('sang', `
+{b} tới sớm ghê, nay ai nhập vậy?|Tui đặt đồng hồ lộn một tiếng.|Biết ngay, chứ {b} đâu phải người như vậy.
+Sáng nay tui chạy bộ đó {b}.|Healthy dữ!|Chạy theo xe buýt.|Vẫn tính, đồng hồ tui có ghi calo mà.
+{b} uống cà phê chưa mà mặt dữ vậy?|Chưa. Đừng nói chuyện với tui tới tám giờ rưỡi.|Tám giờ hai chín rồi, tui đứng đây chờ.
+T: Chào em, hôm qua ngủ sớm không?|Dạ sớm lắm sếp, hai giờ sáng.|Sớm chỗ nào?|Dạ sớm của ngày hôm nay.
+S: Dạ chào sếp, em có mua cà phê cho sếp nè.|Trời, tự nhiên tốt vậy?|Dạ em lỡ làm hư cái máy in.
+Tối qua tui nói ngủ sớm mà coi thêm một tập.|Một tập thôi mà.|Tập mười sáu. Từ tập một.
+`);
+themTR('sangmua', `
+Mưa vầy mà {b} vẫn tới, nể.|Tới cửa mới nhớ được làm ở nhà.|Ai cho?|Tui tự cho, mà cho trễ quá.
+S: Dạ sếp, mưa quá em tính xin nghỉ.|Mà sao em tới?|Dạ em soạn tin nhắn xin nghỉ xong thì tới nơi rồi.
+{b} mặc áo mưa trong suốt chi vậy?|Để khoe outfit.|Outfit ướt hết rồi, flop nha.
+`);
+themTR('sangluong', `
+Lương về, {b} mua gì chưa?|Rồi, trong giỏ hàng có mười hai món.|Mua hết hả?|Xóa hết. Ngắm vậy là đủ wow rồi.
+T: Nhận lương rồi nhớ để dành nha em.|Dạ em có để dành mà sếp.|Được bao nhiêu rồi?|Dạ được cái ý định.
+`);
+themTR('sang_t2', `
+Ai phát minh ra thứ Hai vậy {b}?|Chi?|Để tui vô bình luận một sao.
+T: Thứ Hai rồi, tinh thần sao em?|Dạ tinh thần còn ở Vũng Tàu sếp.|Em đi Vũng Tàu hả?|Dạ không, nó đi một mình.
+`);
+themTR('trua_di', `
+Ăn gì {b}? Tui trong nhóm "ăn gì cũng được" nè.|Vậy {an}.|Ngán.|{an2}?|Ngán. Mà tui dễ tính lắm.
+Đi ăn thôi, bữa nay ai chọn quán?|{b} chọn đi, hôm qua tui chọn dở bị chửi rồi.|Không ai chửi, tụi tui im lặng thôi.|Im vậy đau hơn.
+S: Sếp đi ăn {an} với tụi em không ạ?|Đi, chờ {x} lấy ví.|Dạ câu tụi em chờ là câu đó đó sếp.
+`);
+themTR('trua_o', `
+{b} chụp hộp cơm lâu dữ, nguội hết rồi.|Chờ chút, điện thoại ăn trước.|Nó no rồi, tới lượt người đi.
+{b} nói ăn kiêng mà?|Thì kiêng đói.|Hợp lý tới mức tui không cãi được.
+`);
+themTR('trua_mua', `
+Tui đi mua {an}, {b} gửi gì không?|Mua giùm tui một phần, tiền tui chuyển sau.|"Sau" là năm nào, để tui ghi sổ.
+S: Em đi mua cơm, sếp ăn gì ạ?|Cho {x} {an}.|Dạ sếp chuyển khoản luôn hay để em được tiếng hào phóng?
+`);
+themTR('ru_cafe', `
+{b} uống cà phê không, tui pha?|Lần trước {a} pha mặn mà.|Người ta gọi là cà phê muối, hot trend đó.
+S: Dạ em pha cà phê cho sếp luôn nha.|Pha ngon không?|Dạ ngon thì khen em, dở thì tại hạt ạ.
+`);
+themTR('ru_lanh', `
+Ai ăn hộp bánh flan của tui trong tủ lạnh rồi?|Có ghi tên không?|Có, ghi bự luôn.|Vậy là biết tên người bị hại rồi, còn thủ phạm thì chịu.
+Tui đi mở tủ lạnh coi có gì ăn không.|Có hộp sữa chua của {c} đó.|{b} chưa nói gì hết nha, tui cũng chưa nghe.
+`);
+themTR('ru_nuoc', `
+Đi lấy nước không {b}?|Nay {a} healthy vậy?|Đâu, đi ngang bàn người ta coi có gì hot.
+`);
+themTR('ru_vuon', `
+Lưng tui kêu cái rắc {b} ơi.|Bao nhiêu tuổi rồi mà kêu?|Người thì gen Z, xương khớp thì dân Zalo.
+{b} ngồi kiểu gì như con tôm vậy?|Tư thế này tập trung lắm.|Đứng dậy vươn vai đi, bác sĩ mà thấy là đủ tiền mua xe.
+`);
+themTR('giao_h', `
+Tui nhận việc {khach} rồi nha, ai ghen thì chịu.|Có ai ghen đâu.|Diễn tả giùm cho tui có động lực coi.
+S: Dạ việc {khach} em nhận nha, em hứa không trễ.|Hứa bằng gì?|Dạ bằng mạng wifi nhà em.
+T: Việc {khach} {x} làm nha.|Dạ sếp làm thiệt hay làm rồi giao lại tụi em ạ?|...Làm thiệt.|Dạ em hỏi cho chắc thôi sếp.
+`);
+themTR('giao_h_cung', `
+{b} ơi, tui vô phụ {khach} nè.|Mừng quá, được {pt}% rồi.|Vậy tui làm phần thở phào cuối cùng nha.
+T: {x} vô làm {khach} chung với em nha.|Dạ sếp ngồi kế hả?|Ừ, sao vậy?|Dạ để em đóng bớt mấy cái tab.
+`);
+themTR('giao_xay_cung', `
+{b} cho tui làm {sp} chung với.|Được, mà đừng sửa code của tui.|Tui chỉ nhìn thôi, nhìn bằng nút xóa.
+T: {x} vô phụ em làm {sp} nha.|Dạ sếp nhớ hồi trước sếp phụ em không?|Nhớ, sao?|Dạ em sửa tới hôm qua mới xong.
+`);
+themTR('giao_la', `
+Việc này tui chưa làm bao giờ.|Vậy sao nhận tỉnh bơ vậy?|Fake it till you make it, đang ở khúc fake.
+S: Dạ sếp, cái này em chưa biết làm.|Thì vừa làm vừa học.|Dạ, vậy em mở mười cái video lên rồi đó sếp.
+`);
+themTR('hoi_h', `
+{b} ơi, {khach} được {pt}% thiệt hả?|Thiệt.|Thề đi.|Thề là đang làm tròn lên.
+T: Bên {khach} ổn không em?|Dạ ổn sếp.|Ổn thiệt hay ổn kiểu gen Z?|Dạ... kiểu gen Z ạ.
+`);
+themTR('hoi_xay', `
+{b} làm {up} mà lẩm bẩm gì đó?|Đang thuyết phục nó chạy.|Nó chịu chưa?|Nó kêu gặp quản lý.
+T: {sp} được {pt}% rồi hả, giỏi dữ.|Dạ sếp khen vậy em hơi sợ.|Sao sợ?|Dạ thường sau câu khen là chữ "mà".|...Mà cái nút này hơi lệch nha.
+`);
+themTR('hoi_qb', `
+Bài mới của {sp} sao rồi {b}?|Có ba bình luận.|Khen không?|Một của mẹ tui, một của {a}, một bán kem trộn.
+`);
+themTR('chung_qb', `
+{b} thấy tui đặt tiêu đề "Bí mật động trời" cho {sp} được không?|Rồi bí mật gì?|App xài miễn phí.|Động trời ghê ha.
+Clip {sp} có người bình luận "nhạc gì vậy ad".|Còn app thì sao?|Không ai hỏi app hết. Mà nhạc hay thiệt.
+`);
+themTR('chung_xay', `
+{b} coi giùm tui sao nó không chạy?|Lưu chưa?|...Tui đi pha cà phê chút.
+Ai viết ghi chú "đừng đụng, hư ráng chịu" ở đây vậy?|Tui đó, năm ngoái.|Sao không ghi lý do?|Lúc đó tui cũng có biết đâu.
+`);
+themTR('ranh', `
+{b} ơi, tui rảnh nè, có drama gì kể nghe coi.|Đang làm mà.|Vừa làm vừa kể, đa nhiệm lên.
+T: Em rảnh hả, lại đây {x} nhờ.|Dạ em bận liền ngay lúc sếp nói đó.|Khéo ghê. Lại đây.|Dạ tới liền sếp, em giỡn chút mà.
+S: Sếp ơi em hết việc rồi.|Giỏi, vậy làm thêm việc nữa nha.|Dạ phải chi em nói chậm lại năm phút.
+`);
+themTR('met', `
+S: 1>Em ổn không, nhìn đuối quá.|0>Dạ em ổn, chữ "ổn" này sếp đừng dịch cabin nha.|1>Dịch rồi. Mai nghỉ một bữa đi.
+1>{a} ngủ được mấy tiếng?|Bốn tiếng, tính luôn lúc nằm lướt điện thoại.|1>Vậy trừ ra còn bốn chục phút đó.
+`);
+themTR('mua', `
+Mưa rồi, {b} có đem áo mưa không?|Có, để ở nhà cho nó khỏi ướt.|Yêu thương đồ đạc vậy ai chơi lại.
+{b} quay mưa đăng story hả?|Ừ, chèn nhạc buồn.|Buồn gì?|Chưa biết, đăng trước rồi kiếm lý do sau.
+`);
+themTR('nong', `
+Nóng quá {b} ơi, tui muốn chui vô tủ lạnh.|Chật lắm, hộp cơm của {c} trong đó rồi.|Vậy kêu nó dọn ra, tui trả tiền nhà.
+S: Sếp ơi, mình mua máy lạnh đi sếp.|Để {x} tính.|Dạ sếp tính lẹ, chứ lớp trang điểm của phòng mình trôi hết rồi.
+`);
+themTR('dai', `
+Tui mới bị mẹ chặn story {b} ơi.|Ngược đời vậy?|Mẹ đi chơi với bạn mà nói với tui là ở nhà.|Rồi sao {a} biết?|Dì tui tag mẹ vô.
+Tui nhắn crush "hôm nay trời đẹp ha".|Crush trả lời sao?|Gửi link dự báo thời tiết.|Rồi {a} nói gì?|Tui cảm ơn. Giờ ngày nào cũng nhận bản tin.
+Tui thử không mua hàng online một tháng.|Được mấy ngày?|Ngày đầu tui mua cuốn sách dạy tiết kiệm.|Rồi sao?|Được miễn phí giao nếu mua thêm, nên tui mua thêm.
+Bữa tui đi ăn với bạn, tới lúc trả tiền ai cũng đi vệ sinh.|Rồi {a} trả hả?|Đâu, tui đi trước tụi nó mà.|Vậy ai trả?|Bốn đứa gặp nhau trong nhà vệ sinh.
+Hồi đi xin việc, người ta hỏi năm năm nữa tui ở đâu.|{a} nói sao?|Tui nói chắc vẫn ở trọ, nếu chủ nhà không tăng tiền.|Rồi đậu không?|Đậu, người phỏng vấn cũng ở trọ.
+`);
+themTR('dua', `
+{b} ơi, tui nhắn mà sao không trả lời?|Tui ngồi cách {a} một mét.|Thì tui muốn có thông báo cho vui mà.
+Tui với {b} chụp chung tấm hình coi.|Rồi, đẹp đó.|Tui đẹp thôi, {b} nhắm mắt.|Vậy chụp lại!|Đăng rồi.
+{b} đang nhắn ai mà cười tủm tỉm vậy?|Khách.|Khách nào mà thả tim qua lại?|Khách... tiềm năng.
+{b} có tin tình yêu sét đánh không?|Có.|Tui bị rồi, với ổ bánh mì {b} đang cầm.
+Tui nhận xét thiệt nha, {b} hơi khó gần.|Sao vậy?|Bàn {b} xa bàn tui quá, đi mỏi chân.
+{b} giới thiệu bản thân bằng ba từ coi.|Chăm, ngoan, hiền.|Dữ liệu không khớp ba lần liên tiếp.
+Tui đổi hình đại diện rồi, {b} thấy sao?|Ai vậy?|Tui mà.|App nào vậy, cho tui xin tên.
+S: Sếp ơi, sếp có xài filter không?|Không, sao em hỏi?|Dạ tại sếp ngoài đời với hình trên web lệch nhau hai múi giờ.
+S: Dạ sếp, trong nhóm chat không có sếp...|Khoan, nhóm nào?|Dạ... dạ mạng lag quá sếp ơi, em không nghe gì hết.
+T: Sao nhóm chat im vậy ta?|Dạ chắc mọi người bận sếp.|Hay có nhóm khác?|Dạ sếp overthinking rồi, làm gì có... "nhóm số hai".
+`);
+themTR('ve_xong', `
+Xong {khach2} rồi, tối nay tui mở tiệc.|Tiệc gì?|Tiệc ngủ, khách mời có mình tui.
+S: Dạ sếp ơi, xong {khach2} rồi, tối nay có tiệc không ạ?|Muốn ăn gì?|Dạ em hỏi vậy là có tiệc rồi đó sếp.
+`);
+themTR('sangqua_xong', `
+Hôm qua xong {khach2}, tui đăng story mà {b} không thả tim.|Có mà.|Thả mặt cười đâu tính, phân biệt đối xử ghê.
+S: Dạ sếp, hôm qua xong {khach2}, bữa nay em xin làm chậm lại chút.|Chậm cỡ nào?|Dạ cỡ mạng nhà em lúc mưa.
+`);
+themTR('ve_met', `
+Tui đuối rồi {b}, cõng tui về đi.|Tui cũng đuối.|Vậy mình bắt chung xe, mỗi người mệt một nửa.
+S: Dạ sếp, em hết pin rồi ạ.|Về nghỉ đi, mai vô trễ một tiếng cũng được.|Dạ tự nhiên pin em lên lại bốn chục phần trăm.
+`);
+themTR('sanghan', `
+Bữa nay tới hẹn {khach} đó {b}, được {pt}% rồi.|Còn lại thì sao?|Còn lại là phép màu, với hai ly cà phê.
+`);
