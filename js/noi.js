@@ -575,10 +575,10 @@ function dung(q) {
   const bs = [ds[0]], sep = ds.find(b => b.s.boss), kh = ds.find(b => !b.s.boss); if (sep && sep !== ds[0] && !q.a.s.boss && R() < .4) bs.unshift(sep); if (kh && !bs.includes(kh)) bs.push(kh); // sếp không có câu nào hợp thì nói với đồng nghiệp
   for (const b of bs) {
     const an = pick(MON), c = { an, an2: pick(MON.filter(x => x !== an)), ansang: pick(MONSANG), nuoc: pick(NUOC), ...q.c, a: q.a, b, c: gan(q.a, rd).find(o => o !== b && !o.s.boss) }, o = c.j || c.p; if (o) c.pt = Math.round((1 - left(o.n) / o.tot) * 100);
-    const l = (LOI[q.k] || []).filter(m => { const t = m.l.map(x => x[1]).join(' '); if (q.c.doan != null && m !== LOI[q.k][q.c.doan]) return false; if (m.toi ? !q.a.s.boss : m.sep ? !b.s.boss || q.a.s.boss : b.s.boss || q.a.s.boss) return false; // có sếp thì chỉ dùng câu viết riêng cho sếp
+    const l = (LOI[q.k] || []).filter(m => { if (m.bo) return false; const t = m.l.map(x => x[1]).join(' '); if (q.c.doan != null && m !== LOI[q.k][q.c.doan]) return false; if (m.toi ? !q.a.s.boss : m.sep ? !b.s.boss || q.a.s.boss : b.s.boss || q.a.s.boss) return false; // có sếp thì chỉ dùng câu viết riêng cho sếp
       if (q.a.s.boss && b.s.boss) return false; if (m.l.some(x => x[0] === 2) && !c.c) return false; if (m.roi && !(m.roi[1] === 'vuon' || coCho(m.roi[1]))) return false; return hopGio(q.k, m) && (!m.khi || m.khi(c)); });
     if (!l.length) continue; const moi = l.filter(m => !daNoi.includes(m.id)); if (!moi.length && Math.min(...l.map(m => daNoi.indexOf(m.id))) > daNoi.length - 30) continue; // mới nói gần đây thì thôi, im lặng cũng được
-    const uuS = moi.filter(m => m.sep || m.toi), uu2 = uuS.length && R() < .4 ? uuS : moi, zz = uu2.filter(m => m.zz), m = pick(zz.length && R() < .7 ? zz : uu2.length ? uu2 : [...l].sort((x, y) => daNoi.indexOf(x.id) - daNoi.indexOf(y.id)).slice(0, 1));
+    const uuS = moi.filter(m => m.sep || m.toi), uu2 = uuS.length && R() < .4 ? uuS : moi, zz = uu2.filter(m => m.zz), tr = uu2.filter(m => m.tr), m = pick(tr.length && R() < .65 ? tr : zz.length && R() < .75 ? zz : uu2.length ? uu2 : [...l].sort((x, y) => daNoi.indexOf(x.id) - daNoi.indexOf(y.id)).slice(0, 1));
     return { m, c, ma: q.ma };
   } return null;
 }
@@ -647,7 +647,7 @@ function soi() {
   /* lâu lâu có người rủ đặt nước */
   if (lam && ngoi.length > 1 && !S.gh && G.speed < 3 && (h > 8.8 && h < 9.4 || h > 13.2 && h < 14.2) && G.tra !== G.day && G.day - (G.gn ?? -1) > 1 && R() < .06) noi('dat_nuoc', pick(ngoi), { xong: () => { G.gn = G.day; giaoNuoc(0); } }, 4, 12, 1.5);
   /* phòng yên được một lúc thì có người kể chuyện */
-  if (yen > 9 && !hang.length && !S.talk && ngoi.length > 1 && (lam || h > 18.6 && h < 20.4)) { if (!(lam && R() < .4 && keTiep(ngoi))) noi('dai', pick(ngoi), {}, 1, 4, .2); }
+  if (yen > 9 && !hang.length && !S.talk && ngoi.length > 1 && (lam || h > 18.6 && h < 20.4)) { if (!(lam && R() < .15 && keTiep(ngoi))) noi(R() < .5 ? 'dua' : 'dai', pick(ngoi), {}, 1, 4, .2); }
   if (!lam || !ngoi.length) return;
   if (G.rain && h > 10) noi('mua', pick(ngoi), {}, 1, 6, 1.5); if (!G.items.quat && !G.rain && h > 13.3 && h < 15.5) noi('nong', pick(ngoi), {}, 1, 6, 9); if (G.flags.meo && G.min >= 900) { const a = ngoi.find(z => z.i === 0); if (a) noi('meo', a, {}, 1, 6, 3); }
   if (R() < .1) noi('dua', pick(ngoi), {}, 3, 9, .3);
