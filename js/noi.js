@@ -578,12 +578,12 @@ function dung(q) {
     const l = (LOI[q.k] || []).filter(m => { const t = m.l.map(x => x[1]).join(' '); if (q.c.doan != null && m !== LOI[q.k][q.c.doan]) return false; if (m.toi ? !q.a.s.boss : m.sep ? !b.s.boss || q.a.s.boss : b.s.boss || q.a.s.boss) return false; // có sếp thì chỉ dùng câu viết riêng cho sếp
       if (q.a.s.boss && b.s.boss) return false; if (m.l.some(x => x[0] === 2) && !c.c) return false; if (m.roi && !(m.roi[1] === 'vuon' || coCho(m.roi[1]))) return false; return hopGio(q.k, m) && (!m.khi || m.khi(c)); });
     if (!l.length) continue; const moi = l.filter(m => !daNoi.includes(m.id)); if (!moi.length && Math.min(...l.map(m => daNoi.indexOf(m.id))) > daNoi.length - 30) continue; // mới nói gần đây thì thôi, im lặng cũng được
-    const uuS = moi.filter(m => m.sep || m.toi), m = pick(uuS.length && R() < .4 ? uuS : moi.length ? moi : [...l].sort((x, y) => daNoi.indexOf(x.id) - daNoi.indexOf(y.id)).slice(0, 1));
+    const uuS = moi.filter(m => m.sep || m.toi), uu2 = uuS.length && R() < .4 ? uuS : moi, zz = uu2.filter(m => m.zz), m = pick(zz.length && R() < .7 ? zz : uu2.length ? uu2 : [...l].sort((x, y) => daNoi.indexOf(x.id) - daNoi.indexOf(y.id)).slice(0, 1));
     return { m, c, ma: q.ma };
   } return null;
 }
 function moLoi(q) {
-  const d = dung(q); if (!d) return false; const { m, c } = d; const i = daNoi.indexOf(m.id); if (i >= 0) daNoi.splice(i, 1); daNoi.push(m.id); if (daNoi.length > 700) daNoi.shift(); lanCuoi[q.ma] = ngayGio(); if (q.c.ke) (G.tap || (G.tap = {}))[q.c.ke] = { i: q.c.doan + 1, d: G.day, s: c.a.s.id };
+  const d = dung(q); if (!d) return false; const { m, c } = d; const i = daNoi.indexOf(m.id); if (i >= 0) daNoi.splice(i, 1); daNoi.push(m.id); if (daNoi.length > 1100) daNoi.shift(); lanCuoi[q.ma] = ngayGio(); if (q.c.ke) (G.tap || (G.tap = {}))[q.c.ke] = { i: q.c.doan + 1, d: G.day, s: c.a.s.id };
   const t = S.talk = { p: [c.a, c.b, ...(m.l.some(x => x[0] === 2) ? [c.c] : [])], l: m.l, c, i: 0, t: .25, m, k: q.k, xong: q.c.xong, cho: 0 };
   /* ở xa thì đi lại gần rồi mới nói */
   if (c.a.st === 'desk' && c.b.st === 'desk' && Math.hypot(c.a.x - c.b.x, c.a.y - c.b.y) > 3.1) { const s = seat(c.b), y = s[1] + (s[2] ? .45 : -.35); if (y > .3 && y < L().D - .2) { t.cho = 9; go(c.a, clamp(s[0] + .75, .3, L().W - .3), y, ['dung', s[2] ? 2 : 0, 30]); } } return true;
@@ -650,7 +650,7 @@ function soi() {
   if (yen > 9 && !hang.length && !S.talk && ngoi.length > 1 && (lam || h > 18.6 && h < 20.4)) { if (!(lam && R() < .4 && keTiep(ngoi))) noi('dai', pick(ngoi), {}, 1, 4, .2); }
   if (!lam || !ngoi.length) return;
   if (G.rain && h > 10) noi('mua', pick(ngoi), {}, 1, 6, 1.5); if (!G.items.quat && !G.rain && h > 13.3 && h < 15.5) noi('nong', pick(ngoi), {}, 1, 6, 9); if (G.flags.meo && G.min >= 900) { const a = ngoi.find(z => z.i === 0); if (a) noi('meo', a, {}, 1, 6, 3); }
-  if (R() < .08) noi('dua', pick(ngoi), {}, 3, 9, .9);
+  if (R() < .1) noi('dua', pick(ngoi), {}, 3, 9, .3);
   if (R() < .035) { const a = pick(ngoi), b = a.s.job && ngoi.find(z => z !== a && z.s.job === a.s.job), k = 'chung_' + kieu(a.s.job); if (b && LOI[k]) noi(k, a, vaoViec({ b, ma: 'chung' }, a.s.job), 2, 6, .28); }
 }
 /* chuyện nhiều kỳ: G.tap[tên chuyện] = { i: kỳ kế, d: ngày kể gần nhất, s: người kể } */
