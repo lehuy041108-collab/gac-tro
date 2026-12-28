@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Gác Trọ: công ty khởi nghiệp</title>
+<meta name="claude:search" content="Game điều hành công ty khởi nghiệp pixel art phong cách Việt Nam, bắt đầu từ căn gác trọ của cô Sáu và lớn dần thành tòa nhà riêng. Game chữa lành nhịp chậm, nhạc lofi, không có thua cuộc, nhân viên gen Z nói đùa theo trend. Người chơi giao việc cho từng nhân viên, làm sản phẩm, tuyển người, gọi vốn, chia phòng ban, mở chi nhánh, lên sàn chứng khoán. Tự lưu trên máy, chuyển sang điện thoại bằng mã QR. Văn phòng cắt lớp góc nhìn đẳng cự, có ngày đêm, mưa nắng. Startup tycoon, office management sim, cozy healing game, kiểu Game Dev Tycoon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500;700&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="top">
+  <div id="co"><b id="cn">Gác Trọ</b><span id="pl">Gác trọ</span></div>
+  <div class="st"><b id="ck">08:00</b><span id="dt">Thứ Hai, tuần 1</span></div>
+  <button class="st" data-a="tab:tien" title="Xem sổ tiền"><b id="mo">0</b><span id="ru"></span></button>
+  <button class="st" data-a="tab:sp" title="Xem sản phẩm"><b id="us">0</b><span>người dùng</span></button>
+  <div class="st" title="Uy tín cao thì khách trả nhiều hơn, người giỏi chịu về làm"><b id="re">0</b><span>uy tín</span></div>
+  <div id="sp"><button data-a="sp:0" title="Tạm dừng (dấu cách)"></button><button data-a="sp:1" title="Tốc độ thường (1)"></button><button data-a="sp:2" title="Nhanh (2)"></button><button data-a="sp:5" title="Rất nhanh (3)"></button><button data-a="snd" title="Bật tắt tiếng" id="bs"></button><button data-a="menu" title="Trình đơn" id="bm"></button></div>
+</header>
+<main>
+  <section id="view"><canvas id="cv" aria-label="Văn phòng công ty"></canvas><div id="says"></div><div id="goal"></div><canvas id="ngoai" width="176" height="96" aria-label="Xe giao nước ngoài hẻm" hidden></canvas><div id="nk" hidden><div class="dau"><b>Chuyện trong phòng</b><button data-a="nk" aria-label="Đóng">Đóng</button></div><div class="ds"></div></div><button id="bnk" data-a="nk" title="Đọc lại những gì mọi người đã nói">Chuyện trong phòng</button><button id="bai" data-a="bai" title="Bấm để qua bài khác"><span>Bấm để bật nhạc</span></button><div id="toasts" aria-live="polite"></div></section>
+  <section id="crew" aria-label="Nhân viên"></section>
+  <aside id="board"><nav id="tabs"></nav><div id="pan"></div></aside>
+</main>
+<div id="modal" hidden></div>
+<div id="drag" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/lon.js"></script>
+<script src="js/art.js"></script>
+<script src="js/hinh.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/noi.js"></script>
+<script src="js/ship.js"></script>
+<script src="js/noi2.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/luu.js"></script>
+<script src="js/morong.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

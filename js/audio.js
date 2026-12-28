@@ -1,0 +1,58 @@
+'use strict';
+/* ÂM THANH: nhạc lofi tự soạn bằng mã (đàn điện, bass, trống lắc, tiếng đĩa than), tiếng mưa, tiếng gõ phím nhẹ. */
+let AC = null, OUT, MUS, SFX, REV, LPF, soundOn = true, RN = null, MUA, CRK = null;
+const vol = { nhac: .7, tieng: .5, mua: .3 }; try { Object.assign(vol, JSON.parse(localStorage.getItem('gac-tro-am') || '{}')); } catch (e) { }
+/* mỗi bài: tốc độ, 4 hợp âm (nốt midi), nốt trầm, thang âm giai điệu, kiểu trống */
+const BAI = [
+  { ten: 'Trưa trên gác', bpm: 72, hop: [[57, 60, 64, 67], [55, 59, 62, 64], [53, 57, 60, 64], [52, 55, 59, 62]], tram: [41, 40, 38, 36], thang: [72, 74, 76, 79, 81, 84], tr: 0 },
+  { ten: 'Mưa ngoài hẻm', bpm: 64, hop: [[55, 59, 60, 64], [57, 60, 64, 67], [55, 59, 62, 64], [55, 57, 59, 62]], tram: [45, 41, 36, 43], thang: [69, 72, 74, 76, 79, 81], tr: 1 },
+  { ten: 'Cà phê sữa đá', bpm: 78, hop: [[54, 57, 61, 64], [54, 57, 61, 62], [54, 57, 59, 62], [55, 59, 61, 66]], tram: [38, 35, 43, 45], thang: [74, 76, 78, 81, 83, 86], tr: 2 },
+  { ten: 'Xe về ngang phố', bpm: 66, hop: [[55, 60, 63, 67], [53, 58, 62, 65], [55, 58, 62, 63], [53, 56, 60, 63]], tram: [44, 43, 36, 41], thang: [72, 75, 77, 79, 82, 84], tr: 1 },
+  { ten: 'Đèn còn sáng', bpm: 69, hop: [[58, 62, 65, 69], [55, 58, 62, 65], [57, 62, 65, 69], [55, 57, 60, 65]], tram: [43, 39, 46, 41], thang: [70, 72, 74, 77, 79, 82], tr: 0 }
+];
+const M = { bai: 0, o: 0, t: 0, id: 0, mo: null, ds: [] };
+const hz = m => 440 * Math.pow(2, (m - 69) / 12), rnd = Math.random;
+function buf(d, f) { const n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = f(i / AC.sampleRate, i); return b; }
+function play(b, t, to, v, r = 1, d) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = r; g.gain.setValueAtTime(v, t); if (d) g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(g).connect(to); s.start(t); if (d) s.stop(t + d); return [s, g]; }
+function setup() {
+  const G0 = () => AC.createGain(); OUT = G0(); OUT.gain.value = soundOn ? 1 : 0; const cp = AC.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 3; OUT.connect(cp).connect(AC.destination);
+  MUS = G0(); MUS.gain.value = vol.nhac; SFX = G0(); SFX.gain.value = vol.tieng; SFX.connect(OUT);
+  LPF = AC.createBiquadFilter(); LPF.type = 'lowpass'; LPF.frequency.value = 3000; LPF.Q.value = .3; const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 45;
+  /* độ rung của băng cũ */ const dl = AC.createDelay(.05), lf = AC.createOscillator(), lg = G0(); dl.delayTime.value = .012; lf.frequency.value = .55; lg.gain.value = .0011; lf.connect(lg).connect(dl.delayTime); lf.start();
+  M.in = G0(); M.in.connect(LPF).connect(dl).connect(hp).connect(MUS).connect(OUT);
+  /* vang */ let lp = 0; const cv = AC.createConvolver(); cv.buffer = buf(2.4, t => { lp += ((rnd() * 2 - 1) - lp) * .22; return lp * Math.exp(-t * 2.3) * Math.min(1, t * 60); }); REV = G0(); REV.gain.value = .75; REV.connect(cv).connect(M.in);
+  M.noise = buf(.5, () => rnd() * 2 - 1); let br = 0; const rain = buf(4, () => { br += ((rnd() * 2 - 1) - br) * .35; return br * .8 + (rnd() < .0009 ? (rnd() - .5) * 1.6 : 0); });
+  let pop = 0; const ck = buf(6, () => { if (rnd() < .00006) pop = (rnd() - .5) * .9; pop *= .86; return pop + (rnd() - .5) * .016; });
+  const lo = (b, to, v) => { const s = AC.createBufferSource(), g = G0(); s.buffer = b; s.loop = true; g.gain.value = v; s.connect(g).connect(to); s.start(); return g; }; CRK = lo(ck, MUS, .22); const rf = AC.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 1700; MUA = G0(); MUA.gain.value = vol.mua; rf.connect(MUA).connect(OUT); RN = lo(rain, rf, 0);
+}
+/* đàn điện kiểu Rhodes: hai lớp sin, đầu tiếng có chút chuông */
+function ep(m, t, v, d) { const f = hz(m), a = AC.createOscillator(), b = AC.createOscillator(), g = AC.createGain(), mg = AC.createGain(), pn = AC.createStereoPanner(); a.frequency.value = f; a.detune.value = (rnd() - .5) * 7; b.frequency.value = f * 2; mg.gain.setValueAtTime(f * 1.1, t); mg.gain.exponentialRampToValueAtTime(f * .06, t + .7); b.connect(mg).connect(a.frequency); pn.pan.value = (m - 62) / 34; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .018); g.gain.exponentialRampToValueAtTime(v * .42, t + .7); g.gain.exponentialRampToValueAtTime(.0002, t + d); a.connect(g).connect(pn); pn.connect(M.in); const s = AC.createGain(); s.gain.value = .28; pn.connect(s).connect(REV); for (const o of [a, b]) { o.start(t); o.stop(t + d + .05); } }
+/* giai điệu: tiếng gảy êm, gần giống đàn tranh nghe từ xa */
+function gay(m, t, v, d) { const f = hz(m), g = AC.createGain(), s = AC.createGain(); s.gain.value = .6; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0002, t + d); for (const [k, q] of [[1, 1], [2, .28], [3, .09]]) { const o = AC.createOscillator(), h = AC.createGain(); o.frequency.setValueAtTime(f * k * .988, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .06); h.gain.value = q; o.connect(h).connect(g); o.start(t); o.stop(t + d); } g.connect(M.in); g.connect(s).connect(REV); }
+function bass(m, t, v, d) { const o = AC.createOscillator(), o2 = AC.createOscillator(), h = AC.createGain(), g = AC.createGain(); o.frequency.value = hz(m); o2.type = 'triangle'; o2.frequency.value = hz(m); h.gain.value = .3; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v, t + d * .55); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g); o2.connect(h).connect(g); g.connect(M.in); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02); }
+function kick(t, v) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(44, t + .11); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .26); o.connect(g).connect(M.in); o.start(t); o.stop(t + .28); }
+function goTrong(t, v, f, q, d) { const b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; b.connect(M.in); play(M.noise, t, b, v, 1, d); }
+/* một ô nhịp */
+function oNhip(t) {
+  const B = BAI[M.bai], o = M.o, bt = 60 / B.bpm, c = B.hop[o % 4], n = 36, night = M.dk || 0, vao = o < 4, ra = o >= n - 4, sw = .16 * bt;
+  const at = q => t + q * bt + (q % 1 ? sw * .55 : 0) + rnd() * .012;
+  c.forEach((m, i) => ep(m, at(0) + i * .018, .075, bt * 4.1)); if (o % 2) c.slice(1).forEach((m, i) => ep(m, at(2.5) + i * .012, .038, bt * 2)); else ep(c[3] + 12, at(3), .022, bt * 2);
+  if (!vao) { bass(B.tram[o % 4], at(0), .19, bt * 1.6); bass(B.tram[o % 4] + (o % 2 ? 12 : 7), at(2.5), .11, bt * 1.1); }
+  if (!vao && !ra && !(o % 16 > 13)) { const v = 1 - night * .45; for (const q of [[0, 2.5], [0, 1.75, 2.5], [0, 1.5, 2.5]][B.tr]) kick(at(q), .34 * v); for (const q of [1, 3]) { goTrong(at(q) + .012, .17 * v, 1700, .7, .15); goTrong(at(q) + .012, .06 * v, 320, 1.2, .09); } for (let q = 0; q < 4; q += .5) if (rnd() < .92) goTrong(at(q), (q % 1 ? .05 : .032) * v * (.7 + rnd() * .5), 8200, .9, .05); }
+  /* giai điệu: một câu ngắn, lặp lại có biến đổi, rồi nghỉ */
+  if (!M.mo || o % 16 === 0) { let k = 2 + (rnd() * 3 | 0); M.mo = [0, 1].map(() => { const l = []; for (let q = rnd() < .5 ? .5 : 1; q < 4; q += [.5, 1, 1, 1.5][rnd() * 4 | 0]) { if (rnd() < .72) l.push([q, k]); k = Math.max(0, Math.min(5, k + [-1, -1, 1, 1, -2, 2][rnd() * 6 | 0])); } return l; }); }
+  if (!vao && o % 8 < 6) for (const [q, k] of M.mo[o % 2]) if (rnd() < .9) gay(B.thang[Math.max(0, Math.min(5, k + (o % 8 > 3 && q > 2 ? 1 : 0)))], at(q), .05 * (1 - night * .25), 1.9);
+  M.o++; if (M.o >= n) { M.o = 0; M.mo = null; M.bai = (M.bai + 1) % BAI.length; M.nghi = 2.5; } return bt * 4;
+}
+function tune() { if (!AC) return; clearTimeout(M.id); if (M.t < AC.currentTime) M.t = AC.currentTime + .15; while (M.t < AC.currentTime + 1.6) { if (soundOn) { const d = oNhip(M.t); M.t += d + (M.nghi || 0); if (M.nghi) { M.nghi = 0; const n = BAI[M.bai].ten; setTimeout(() => hook.bai && hook.bai(n), (M.t - AC.currentTime) * 1000); } } else M.t += 1; } M.id = setTimeout(tune, 400); }
+function audioStart() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); setup(); M.bai = rnd() * BAI.length | 0; tune(); hook.bai && hook.bai(BAI[M.bai].ten); } catch (e) { AC = null; } }
+/* qua bài: nhỏ dần rồi vào bài mới */
+function nextSong() { if (!AC) return audioStart(); const t = AC.currentTime; M.in.gain.cancelScheduledValues(t); M.in.gain.setTargetAtTime(0, t, .25); M.bai = (M.bai + 1) % BAI.length; M.o = 0; M.mo = null; M.t = Math.max(M.t, t + 1.4); clearTimeout(M.id); M.in.gain.setTargetAtTime(1, M.t - .1, .05); M.id = setTimeout(tune, Math.max(0, (M.t - t - 1) * 1000)); hook.bai && hook.bai(BAI[M.bai].ten); }
+function setVol(k, v) { vol[k] = v; if (AC) ({ nhac: MUS, mua: MUA, tieng: SFX })[k].gain.setTargetAtTime(v, AC.currentTime, .05); try { localStorage.setItem('gac-tro-am', JSON.stringify(vol)); } catch (e) { } }
+function setOn(v) { soundOn = v; if (AC) OUT.gain.setTargetAtTime(v ? 1 : 0, AC.currentTime, .08); }
+/* hiệu ứng: đều là tiếng êm */
+function pl(f, t, v, d) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(SFX); o.start(t); o.stop(t + d); }
+function ns(d, v, f) { const b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.connect(SFX); const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; s.buffer = M.noise; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.02, d / 4)); g.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(g).connect(b); s.start(t); s.stop(t + d); }
+let _ls = {};
+function sfx(k) { if (!AC || !soundOn) return; const t = AC.currentTime; if (_ls[k] && t - _ls[k] < .06) return; _ls[k] = t; if (k === 'chuong') { for (const [q, z] of [[0, .16], [.9, .13], [1.8, .1]]) { pl(392, t + q, z, 2.2); pl(784, t + q, z * .5, 1.8); pl(1176, t + q, z * .3, 1.2); } } else if (k === 'click') pl(740, t, .07, .09); else if (k === 'on') { pl(523, t, .09, .2); pl(784, t + .07, .09, .3); } else if (k === 'no') { pl(262, t, .12, .22); pl(233, t + .1, .1, .3); } else if (k === 'coin') { pl(1047, t, .09, .5); pl(1319, t + .09, .08, .7); } else if (k === 'win') [523.3, 659.3, 784, 987.8, 1174.7].forEach((f, i) => pl(f, t + i * .11, .09, 1.3)); else if (k === 'ev') { pl(659, t, .09, .9); pl(988, t + .2, .07, 1.2); } else if (k === 'up') { pl(1175, t, .04, .5); pl(1568, t + .08, .035, .7); } else if (k === 'tulanh') { ns(.12, .12, 420); pl(98, t, .05, 1.4); } else if (k === 'cafe') ns(2.6, .07, 700); else if (k === 'door') ns(.12, .12, 300); else if (k === 'bip') { pl(622, t, .05, .12); pl(622, t + .17, .05, .16); } else if (k === 'xe') { for (let i = 0; i < 16; i++) pl(82 + (i % 3) * 5 + (i < 8 ? i : 16 - i) * 2, t + i * .13, .035 * (i < 10 ? 1 : (16 - i) / 6), .12); } else if (k === 'key') ns(.025, .045, 1500 + R() * 900); }
+function ambi() { if (!AC) return; const h = G.min / 60 % 24, t = AC.currentTime; M.dk = dark(h); RN.gain.setTargetAtTime(G.rain && G.min > 360 ? .4 : 0, t, 1.2); LPF.frequency.setTargetAtTime(3200 - M.dk * 1100 - (G.rain ? 500 : 0), t, 2); const n = S.ag.filter(a => a.st === 'desk' && a.s.job).length; if (n && G.speed && R() < Math.min(.4, n * .08) && !lunch(h)) sfx('key'); }

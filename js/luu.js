@@ -1,0 +1,34 @@
+'use strict';
+/* CHUYỂN MÁY: gói bản lưu thật nhỏ rồi vẽ thành mã QR. Không có máy chủ nào ở giữa, dữ liệu nằm ngay trong mã.
+   Điện thoại quét mã sẽ mở trang game kèm #m-..., trang tự đọc và hỏi trước khi ghi đè. */
+const BANGOC = 'https://lehuy041108-collab.github.io/gac-tro/', B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', MOIMA = 1300;
+const trangGame = () => /^https?:$/.test(location.protocol) && !window.claude && !/claude/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : BANGOC;
+const idThoai = () => Object.values(LOI).flat().map(m => m.id);
+async function nen(b, f) { const s = new Blob([b]).stream().pipeThrough(f ? new DecompressionStream('deflate-raw') : new CompressionStream('deflate-raw')); return new Uint8Array(await new Response(s).arrayBuffer()); }
+const ma32 = b => { let o = '', v = 0, n = 0; for (const c of b) { v = v << 8 | c; n += 8; while (n >= 5) { o += B32[v >> n - 5 & 31]; n -= 5; } v &= 31; } return n ? o + B32[v << 5 - n & 31] : o; }, giai32 = t => { const o = []; let v = 0, n = 0; for (const c of t) { const q = B32.indexOf(c); if (q < 0) throw 0; v = v << 5 | q; n += 5; if (n >= 8) { o.push(v >> n - 8 & 255); n -= 8; } v &= 255; } return new Uint8Array(o); };
+/* bản gọn: bỏ những thứ máy kia tự tạo lại được */
+async function goiGon() {
+  const g = JSON.parse(JSON.stringify(G)), id = idThoai(), co = new Set(g.dn || []), bit = new Uint8Array(Math.ceil(id.length / 8)); id.forEach((d, i) => { if (co.has(d)) bit[i >> 3] |= 1 << (i & 7); });
+  g.dn = ma32(bit); g.log = g.log.slice(0, 4); g.hist = g.hist.slice(-4).map(w => ({ ...w, d: undefined })); g.offers = []; g.cand = []; for (const p of g.prods) p.h = p.h.slice(-16); if (g.lon.ck) g.lon.ck.h = g.lon.ck.h.slice(-20);
+  const t = JSON.stringify(g, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toFixed(2) : k === 'cv' ? undefined : v), b = new TextEncoder().encode(t); try { return 'Z' + ma32(await nen(b)); } catch (e) { return 'T' + ma32(b); }
+}
+async function moGon(t) { let b = giai32(t.slice(1)); if (t[0] === 'Z') b = await nen(b, 1); const g = JSON.parse(new TextDecoder().decode(b)); if (typeof g.dn === 'string') { const q = giai32(g.dn); g.dn = idThoai().filter((d, i) => q[i >> 3] >> (i & 7) & 1); } return sach(g); }
+/* bản lưu có thể tới từ người khác: bỏ ký tự có thể chen mã vào trang, kiểm tra khung */
+function sach(g) { const q = v => { if (typeof v === 'string') return v.replace(/[<>&"'`]/g, '').slice(0, 300); if (Array.isArray(v)) return v.map(q); if (v && typeof v === 'object') { const o = {}; for (const k in v) if (/^[\w:. À-ỹ]+$/.test(k) && k !== '__proto__') o[k] = q(v[k]); return o; } return v; }; g = q(g); if (g.ver !== 1 || !Array.isArray(g.staff) || !g.staff.length || !Array.isArray(g.prods) || !(g.stage >= 0 && g.stage < 4) || !Number.isFinite(g.money)) throw 0; if (!Array.isArray(g.offers)) g.offers = []; if (!Array.isArray(g.cand)) g.cand = []; return g; }
+function veQR(t, el) {
+  const q = qrcode(0, 'L'), i = t.indexOf('#') + 1; q.addData(t.slice(0, i) + 'm-', 'Byte'); q.addData(t.slice(i + 2), 'Alphanumeric'); q.make(); const n = q.getModuleCount(), k = Math.max(3, Math.ceil(900 / (n + 8))), c = document.createElement('canvas'); c.width = c.height = (n + 8) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); c.className = 'qr'; c.style.width = (n + 8) * Math.max(1, Math.floor(460 / (n + 8))) + 'px'; /* mỗi ô tròn điểm ảnh cho máy ảnh dễ đọc */ c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Mã QR chứa bản lưu'); el.replaceChildren(c); return n;
+}
+async function moQR() {
+  save(); const d = await goiGon(), ma = (Date.now() % 46656).toString(36).toUpperCase().padStart(3, '0'), n = Math.ceil(d.length / MOIMA), z = Math.ceil(d.length / n), l = Array.from({ length: n }, (_, i) => `${trangGame()}#m-${ma}-${i + 1}-${n}-${d.slice(i * z, (i + 1) * z)}`); let k = 0;
+  const ve = () => { open(`<h2>Chuyển sang điện thoại</h2><p>Mở máy ảnh trên điện thoại, quét mã này rồi bấm vào link hiện ra.${n > 1 ? ` Có ${n} mã, quét lần lượt từng mã.` : ''}</p><div id="qr"></div>${n > 1 ? `<p style="text-align:center"><b>Mã ${k + 1} trên ${n}</b></p>` : ''}<div class="row">${n > 1 ? `<button class="go" data-a="f:kt">${k + 1 < n ? 'Mã kế tiếp' : 'Quay lại mã đầu'}</button>` : ''}<button class="go a" data-a="f:cp">Chép link thay cho quét</button><button class="go a" data-a="x">Xong</button></div><p class="sm">Bản lưu nằm ngay trong mã, không gửi qua máy chủ nào. Ai quét được mã này thì cũng có một bản sao công ty của bạn. Chuyển xong thì chơi tiếp ở một máy thôi cho khỏi lộn.</p>`, 'mn'); veQR(l[k], $('#qr')); F.kt = () => { k = (k + 1) % n; ve(); }; F.cp = () => chep(l[k], n > 1 ? `Đã chép link ${k + 1} trên ${n}.` : 'Đã chép link.'); }; ve();
+}
+const chep = (t, ok) => { const f = () => { open(`<h2>Chép đoạn này</h2><textarea id="ma" readonly></textarea><div class="row"><button class="go" data-a="x">Xong</button></div>`, 'mn'); $('#ma').value = t; $('#ma').select(); }; try { navigator.clipboard.writeText(t).then(() => toast(ok, 'sao'), f); } catch (e) { f(); } };
+/* đọc mã ở địa chỉ trang */
+async function docMa() {
+  const m = /^#m-([0-9A-Z]{3})-(\d+)-(\d+)-([A-Z2-7]+)$/.exec(location.hash); if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  const [, ma, i, n, d] = m, K = 'gac-tro-ma'; let q = { ma, l: {} }; try { const c = JSON.parse(localStorage.getItem(K)); if (c && c.ma === ma) q = c; } catch (e) { } q.l[i] = d; const co = Object.keys(q.l).length;
+  if (co < +n) { try { localStorage.setItem(K, JSON.stringify(q)); } catch (e) { } const thieu = Array.from({ length: +n }, (_, k) => k + 1).filter(k => !q.l[k]); open(`<h2>Nhận được mã ${+i} trên ${+n}</h2><p>Quét tiếp mã ${thieu.join(', ')} trên máy kia là xong.</p>`, 'start'); return true; }
+  try { localStorage.removeItem(K); } catch (e) { }
+  let g; try { let t = ''; for (let k = 1; k <= +n; k++) t += q.l[k]; g = await moGon(t); } catch (e) { open(`<h2>Mã này không đọc được</h2><p>Thử quét lại từ đầu, hoặc dùng mã lưu trong Trình đơn.</p><div class="row"><button class="go" data-a="f:v">Vào game</button></div>`, 'start'); F.v = () => { F = {}; start(); }; return true; }
+  const cu = load(); open(`<h1>Mang công ty qua đây</h1><p><b>${esc(g.co)}</b>, ngày ${+g.day}, ${g.staff.length} người.</p>${cu && cu.ver ? `<p>Máy này đang có công ty <b>${esc(cu.co)}</b>, ngày ${+cu.day}. Mang qua thì công ty đó bị thay.</p>` : ''}<div class="row"><button class="go" data-a="f:ok">Mang qua máy này</button><button class="go a" data-a="f:v">Thôi</button></div>`, 'start'); F.ok = () => { boot(g); toast('Đã mang công ty qua máy này.', 'sao'); }; F.v = () => { F = {}; start(); }; return true;
+}
