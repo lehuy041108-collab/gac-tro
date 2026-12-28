@@ -76,7 +76,7 @@ function stepShip(dt) {
 /* ===== khung nhỏ ngoài hẻm ===== */
 const NW = 176, NH = 96, _nx = {};
 function nenHem(dk, rain) {
-  const k = [G.stage, G.co, Math.round(dk * 4), rain ? 1 : 0, S.font].join(); if (_nx.k === k) return _nx.c; const [c, g] = cv(NW, NH), P = (x, y, w, h, q) => { g.fillStyle = rain ? mx(q, '#6f8093', .22) : q; g.fillRect(x, y, w, h); }, nha = ['#58b0a4', '#e3c46a', '#dfe5ea', '#3a5a78'][G.stage], toi = sh(nha, .8);
+  const k = [G.stage, G.co, Math.round(dk * 4), rain ? 1 : 0, S.font].join(); if (_nx.k === k) return _nx.c; const [c, g] = cv(NW, NH), P = (x, y, w, h, q) => { g.fillStyle = rain ? mx(q, '#6f8093', .22) : q; g.fillRect(x, y, w, h); }, nha = ['#58b0a4', '#e3c46a', '#dfe5ea', '#3a5a78', '#3c4a66', '#b9cbb8'][G.stage], toi = sh(nha, .8);
   P(0, 0, NW, NH, rain ? '#93a5b2' : '#a9dbe8'); P(0, 26, NW, 30, rain ? '#a5b2bb' : '#cfeaf0');
   for (const [x, w, y, q] of [[-4, 30, 14, '#e79c86'], [24, 26, 22, '#e9d08c'], [48, 24, 10, '#8fc4b7']]) { P(x, y, w, 60, q); P(x, y, w, 3, sh(q, 1.2)); P(x + w - 4, y, 4, 60, sh(q, .86)); for (let j = y + 8; j < 48; j += 13) for (let i = x + 4; i < x + w - 7; i += 9) { P(i, j, 5, 7, sh(q, .5)); P(i, j, 5, 1, '#fff4d2'); P(i, j + 7, 5, 1, sh(q, .75)); } }
   P(60, 0, 3, 68, '#6a6472'); P(60, 0, 1, 68, '#8a8492'); P(52, 6, 19, 2, '#4a4458'); for (let i = 0; i < 3; i++) for (let x = 0; x < NW; x += 2) P(x, 7 + i * 3 + Math.round(Math.sin(x / 20 + i) * 2), 2, 1, '#3a3044');

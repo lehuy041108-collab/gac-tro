@@ -2,10 +2,12 @@
 /* NỘI DUNG: chữ nghĩa và con số của game. Tiền tính bằng triệu đồng. Muốn thêm chuyện bất ngờ, việc làm thuê, lời thoại thì sửa ở đây. */
 const KY = { kt: 'Kỹ thuật', tk: 'Thiết kế', kd: 'Kinh doanh' };
 const STAGE = [
-  { ten: 'Gác trọ', cap: 3, rent: 1.2, move: 0, moc: 0, ta: 'Căn gác nhà cô Sáu, trưa nóng như cái lò bánh mì.' },
+  { ten: 'Gác trọ', cap: 3, rent: 1.2, move: 0, moc: 0, ta: 'Căn gác cũ nhà cô Sáu, tường bong sơn, mưa thì dột, trưa thì nóng như lò bánh mì.' },
   { ten: 'Nhà ống', cap: 6, rent: 6, move: 25, moc: 300, ta: 'Tầng trệt nhà ống trong hẻm, đủ chỗ cho sáu người.' },
   { ten: 'Văn phòng', cap: 10, rent: 25, move: 180, moc: 6000, ta: 'Nguyên một tầng có thang máy, có bảo vệ chào buổi sáng.' },
-  { ten: 'Tòa nhà riêng', cap: 16, rent: 80, move: 1800, moc: 30000, ta: 'Tầng cao nhìn ra sông, tối xuống đèn thành phố sáng dưới chân.' }
+  { ten: 'Tòa nhà riêng', cap: 16, rent: 80, move: 1800, moc: 30000, ta: 'Tầng cao nhìn ra sông, tối xuống đèn thành phố sáng dưới chân.' },
+  { ten: 'Tòa tháp', cap: 24, rent: 320, move: 6000, moc: 180000, ta: 'Nguyên một tầng tháp kính, thang máy lên tới nơi là ù tai.' },
+  { ten: 'Khuôn viên riêng', cap: 32, rent: 900, move: 45000, moc: 650000, ta: 'Khu nhà của riêng mình, đủ chỗ cho ba mươi hai người và một hàng me.' }
 ];
 const TRAIT = {
   cham: ['Chăm', 'Làm nhanh hơn 15% nhưng mau mệt'], cudem: ['Cú đêm', 'Tăng ca ít mệt, buổi sáng hơi chậm'], vui: ['Vui tính', 'Cả phòng vui lây'],
@@ -42,7 +44,9 @@ const ITEM = {
   cafe: { ten: 'Máy pha cà phê', gia: 9, st: 0, ta: 'Phục hồi sức lực, dân nghiện làm nhanh hơn' }, sach: { ten: 'Kệ sách', gia: 5, st: 0, ta: 'Lên tay nghề nhanh hơn 50%' },
   lanh: { ten: 'Tủ lạnh', gia: 12, st: 1, ta: 'Có nước mát và cơm mẹ nấu, tinh thần tốt' }, sofa: { ten: 'Ghế sofa', gia: 18, st: 1, ta: 'Chợp mắt giữa giờ, hồi sức qua đêm nhanh hơn' },
   chu: { ten: 'Máy chủ riêng', gia: 40, st: 1, ta: 'Lỗi sinh ra ít hơn một nửa, tiền máy chủ giảm' }, ca: { ten: 'Bể cá', gia: 30, st: 1, ta: 'Khách tới nhìn thấy oai, uy tín tăng dần' },
-  bb: { ten: 'Bàn bóng bàn', gia: 60, st: 2, ta: 'Tinh thần tốt lên, thỉnh thoảng hơi ồn' }
+  bb: { ten: 'Bàn bóng bàn', gia: 60, st: 2, ta: 'Tinh thần tốt lên, thỉnh thoảng hơi ồn' },
+  may: { ten: 'Dàn máy trạm', gia: 700, st: 3, ta: 'Máy mạnh, ai làm gì cũng nhanh hơn 10%' }, bep: { ten: 'Bếp ăn công ty', gia: 2500, st: 4, ta: 'Có cô bếp nấu cơm trưa, sức lực và tinh thần đều lên' },
+  gym: { ten: 'Góc tập thể dục', gia: 6000, st: 4, ta: 'Lâu mệt hơn 12%, máy chạy bộ kêu cót két' }
 };
 const VAI = { sau: { ten: 'Cô Sáu', nghe: 'Chủ nhà trọ', look: { sex: 'nu', hair: 2, hc: '#6b625f', skin: '#dba67a', top: '#a83f7a', st: 3, pt: '#a83f7a' } }, ha: { ten: 'Chị Hà', nghe: 'Nhà đầu tư', look: { sex: 'nu', hair: 3, hc: '#23181c', skin: '#efc39a', top: '#f1ead9', st: 1, pt: '#2b2b3a', gl: 1 } }, veo: { ten: 'Bách', nghe: 'Giám đốc công ty Vèo', look: { sex: 'nam', hair: 4, hc: '#c08a3a', skin: '#efc39a', top: '#1d1d26', st: 1, pt: '#1d1d26' } }, bac: { ten: 'Bác bảo vệ', nghe: 'Tầng trệt', look: { sex: 'nam', hair: 5, hc: '#35557c', skin: '#c98d62', top: '#6f9ccc', st: 1, pt: '#22314f' } }, me: { ten: 'Mẹ', nghe: 'Gọi từ quê', look: { sex: 'nu', hair: 2, hc: '#3b2c2c', skin: '#d9a276', top: '#7a9a4a', st: 3, pt: '#3a3a3a' } }, khach: { ten: 'Khách hàng', nghe: 'Đang rất bực', look: { sex: 'nam', hair: 0, hc: '#1f1a1f', skin: '#dba67a', top: '#c9583a', st: 2, pt: '#3b4a6b' } }, bao: { ten: 'Phóng viên', nghe: 'Báo Khởi Nghiệp', look: { sex: 'nu', hair: 1, hc: '#4a2c22', skin: '#f0c8a4', top: '#3a8a8a', st: 1, pt: '#33313f' } } };
 

@@ -1,0 +1,40 @@
+'use strict';
+/* LỜI THOẠI PHẦN BỐN: nói về chuyện vừa xảy ra trong kho.js.
+   hai_* là chuyện cười, ev_*0 và ev_*1 là sau khi sếp chọn (câu nói phải đúng dù kết quả hên hay xui), veo_* là lúc đua với Vèo. */
+const HA = (id, z, x) => { for (const t of [].concat(z)) Z('hai_' + id, t); for (const t of [].concat(x)) ZX('hai_' + id, t); };
+HA('ga', 'Con gà gáy đúng lúc chốt giá luôn á.|Nó chốt giùm mình chứ gì.|Vậy tính ra nó là nhân viên kinh doanh giỏi nhất phòng.', 'Sếp ơi, con gà lúc nãy có tính công không ạ?|Tính, trả nó nắm gạo.|Dạ, lương nó ổn định hơn lương em.');
+HA('nham', 'Tui gửi nhầm hình con mèo cho khách rồi.|Rồi khách nói gì?|Xin thêm ba tấm. Tui mất nghề vì con mèo.', 'Dạ sếp, em lỡ gửi hình con mèo cho khách.|Khách có giận không?|Dạ khách hỏi con mèo có nhận dự án không.');
+HA('ghe', 'Cái ghế bỏ tui mà đi giữa cuộc gọi.|Nó chịu đựng lâu rồi đó.|Ý là sao, nói rõ coi?|Ý là... ghế cũ, ghế cũ.', 'Sếp, cái ghế em gãy rồi, em vô tội.|Có đau không?|Dạ đau lòng thôi, khách tưởng mình bắn pháo ăn mừng.');
+HA('chuot', 'Dây mạng này tui nối bằng băng keo đó, đừng ai thở mạnh.|Chừng nào sửa đàng hoàng?|Chừng nào nó hết thương tui.', 'Sếp, con chuột cắn dây mạng rồi ạ.|Nó cắn dây nào?|Dạ dây quan trọng nhất. Nó có nghiên cứu.');
+HA('banh', 'Ai đặt năm mươi ổ bánh mì vậy trời?|Tui đặt năm, tay tui đặt năm mươi.|Tay bạn hào phóng hơn bạn nhiều.', 'Dạ sếp, em xin nhận lỗi vụ năm mươi ổ bánh mì.|Còn mấy ổ?|Dạ còn sáu, em đang nhận lỗi bằng miệng.');
+HA('loa', 'Nhà bên hát tới bài thứ sáu rồi.|Sao biết là bài thứ sáu?|Tui thuộc lời hết rồi, giờ tui đợi bài mới.', 'Sếp nghe nhà bên hát không ạ?|Không nghe sao được.|Dạ em tính qua xin hát ké một bài rồi về làm tiếp.');
+HA('tien', 'Tui giặt áo mà ra tiền luôn á.|Tiền công ty đúng không?|Đúng. Vui được ba giây.', 'Dạ sếp, tiền ứng tháng trước em tìm thấy rồi, thơm phức.|Giặt chung với áo hả?|Dạ, giờ công ty mình có tiền sạch.');
+HA('in', 'Máy in tự in ba mươi tờ trắng kìa.|Nó muốn nói gì đó.|Nó nói "tui mệt" đó, tui hiểu cảm giác này.', 'Sếp, máy in vừa in ba mươi tờ giấy trắng.|Hỏi nó cần gì.|Dạ em không dám, em mới vô làm trước nó có một tháng.');
+HA('thay', 'Thầy nói bàn tui ngồi hợp tuổi, mọi người né ra.|Hợp tuổi sao lỗi vẫn đầy ra đó?|Thầy coi bàn chứ thầy đâu coi người.', 'Sếp, thầy nói bàn em đang ngồi vượng lắm.|Vậy làm cho vượng đi.|Dạ, vượng từ từ sếp, thầy đâu có nói ngày nào.');
+HA('chia', 'Tìm chìa khóa một tiếng mà nó cắm sẵn trên ổ.|Cả phòng không ai nhìn ổ khóa hết hả?|Nhìn rồi, tưởng chìa của người khác.', 'Dạ sếp, tìm ra chìa khóa rồi ạ.|Ở đâu?|Dạ ở ổ khóa. Tụi em xin phép không bàn thêm.');
+HA('hoc', 'Bé lớp ba góp ý năm điều, đúng hết năm.|Tuyển luôn đi.|Bé nói bận, chiều còn thi vở sạch chữ đẹp.', 'Sếp, bé lớp ba góp ý sản phẩm mình đúng hết ạ.|Trả lời bé chưa?|Dạ rồi, bé dặn em lần sau nhớ kiểm tra kỹ.');
+HA('ong', 'Ông cụ đầu hẻm khoe quen tụi mình đó.|Ông có xài app không?|Không, ông xài miệng, mà kéo được mười mấy người.', 'Sếp ơi, ông cụ đầu hẻm quảng cáo cho mình khắp quán cà phê.|Vậy bữa nào ghé cảm ơn ông.|Dạ, ông đòi chức trưởng phòng rồi đó sếp.');
+HA('kien', 'Kiến khiêng mất nửa bịch đường.|Nguyên bầy không con nào họp hết.|Đó, làm nhóm là phải vậy.', 'Sếp, em đề nghị tuyển mấy con kiến.|Chi vậy em?|Dạ tụi nó làm nhóm mà không cãi nhau câu nào.');
+HA('zoom', 'Lúc nãy quên tắt mic, ai nghe gì không?|Nghe hết. Khúc điệp khúc hơi phô.|Thôi, tui xin chuyển hộ khẩu.', 'Dạ sếp có nghe em hát trong cuộc họp không ạ?|Có, khách còn vỗ tay.|Dạ em xin nghỉ... à thôi, em xin quên.');
+
+Z('ev_kquyt0', 'Khách nói "anh nghĩ lại rồi" là tui biết có chuyện.|Nghĩ lại mà toàn nghĩ về phía ảnh.|Lần sau mình nghĩ trước giùm luôn.'); ZX('ev_kquyt0', 'Sếp cầm hợp đồng đi mà em ngồi nhà run ạ.|Run gì, giấy trắng mực đen.|Dạ, em chỉ sợ khách trắng trợn hơn giấy.');
+Z('ev_kquyt1', 'Học phí lần này hơi đắt ha.|Mà nhớ lâu.|Tui nhớ cả biển số xe khách luôn rồi.');
+Z('ev_sap0', 'Cái anh cứu máy chủ gõ có mười phút.|Còn hóa đơn thì gõ mười giây.|Nghề đó tui muốn học.'); ZX('ev_sap0', 'Dạ sếp, máy chủ sống lại rồi ạ.|Mừng quá, tốn cũng đáng.|Dạ, tim em cũng vừa khởi động lại.');
+Z('ev_sap1', 'Tự sửa máy chủ là một trải nghiệm.|Trải nghiệm hay tai nạn?|Lúc làm là tai nạn, lúc kể lại là trải nghiệm.');
+Z('ev_moi0', 'Nghe nói Vèo rủ người bên mình đó.|Rủ ai chứ rủ tui là tui... hỏi lương trước đã.|Nói nhỏ thôi, sếp ngồi kia kìa.'); Z('ev_moi1', 'Bên Vèo có xe đưa đón lận.|Đưa đón mà mấy giờ mới cho về?|Ờ ha, câu đó họ không nói.');
+Z('ev_dien0', 'Máy phát nổ như xe cày vậy trời.|Nổ vậy mới biết mình còn sống.|Còn sống mà điếc.'); Z('ev_dien1', 'Cúp điện mới biết phòng mình đông người ghê.|Tại bình thường ai cũng nhìn màn hình.|Có điện lại rồi, thôi coi như chưa quen.');
+Z('ev_coc0', 'Đóng cọc xong chủ nhà cười tươi dữ.|Nụ cười đó mình trả tiền mà.|Vậy phải nhìn cho đã.'); Z('ev_coc1', 'Trả giá với chủ nhà căng hơn phỏng vấn nữa.|Phỏng vấn còn được mời nước.|Ở đây mình mời nước, rồi mình trả tiền luôn.');
+Z('ev_pha0', 'Vèo miễn phí, mình cũng khuyến mãi, vậy ai trả tiền?|Két của mình trả.|Thương cái két, nó hiền mà.'); Z('ev_pha1', 'Bên kia cho xài miễn phí, mình vẫn giữ giá.|Sợ không?|Sợ chứ, nên tui làm kỹ hơn chút nè.');
+Z('ev_phot0', 'Bài phốt có người sửa lại rồi, khen mình xin lỗi đàng hoàng.|Xin lỗi mà cũng được khen hả?|Thời nay hiếm nên quý.'); Z('ev_phot1', 'Tui đọc bình luận xong tui mất ngủ.|Ai kêu đọc?|Tay tui kêu, não tui can không kịp.');
+Z('ev_cum0', 'Phòng nay vắng hoe, nghe được cả tiếng quạt.|Mấy người bệnh nhắn hỏi có trà sữa không kìa.|Vậy là sắp khỏe rồi.'); Z('ev_cum1', 'Hắt xì. Tui khỏe.|Khỏe mà dùng hết hộp khăn giấy thứ hai rồi.|Khăn giấy ngon mà.');
+Z('ev_thanh0', 'Bình chữa cháy mới đẹp quá.|Đừng có bấm thử.|Tui chỉ nhìn thôi... nhìn bằng tay.'); Z('ev_thanh1', 'Cái bình cũ vẫn đứng đó kìa.|Nó nhìn mình mà không nói gì.|Im lặng kiểu đó mới đáng sợ.');
+Z('ev_huy0', 'Đi hỏi tiền mà lấy số như đi khám bệnh.|Khám ra bệnh gì?|Bệnh thiếu tiền, mãn tính.'); Z('ev_huy1', 'Bên thanh toán nói "đang rà soát".|Rà tới đâu rồi?|Rà tới chỗ kiên nhẫn của tui.');
+ZX('ev_xin0', 'Dạ cảm ơn sếp, cả phòng vỗ tay thiệt lòng đó ạ.|Bình thường không thiệt hả?|Dạ bình thường cũng thiệt, mà nhỏ hơn.'); Z('ev_xin0', 'Tăng lương rồi, nay tui ăn thêm trứng.|Một trứng thôi hả?|Từ từ, giàu phải có lộ trình.'); Z('ev_xin1', 'Hẹn quý sau là chừng nào ta?|Là sau quý này.|Cảm ơn, thông tin quá giá trị.');
+Z('ev_ro0', 'Báo thật cho khách mà có người cảm ơn mình đó.|Còn người giận?|Cũng có, nhưng giận có văn hóa.'); Z('ev_ro1', 'Vụ kia coi như không ai biết ha.|Vụ nào?|Diễn hay đó, tiếp tục đi.');
+Z('ev_dan0', 'Luật sư lấy hình cái nồi mì ra làm bằng chứng.|Nồi mì mà cũng ra tòa hả?|Nó là nhân chứng lâu năm nhất.'); Z('ev_dan1', 'Vèo chép mình rồi đi kiện mình, ngược đời ghê.|Kiểu mượn vở chép rồi méc cô.|Đúng, y chang hồi lớp năm.');
+Z('ev_mualai0', 'Sếp từ chối bán công ty rồi đó.|Nghe xong tự nhiên muốn làm thêm một tiếng.|Một tiếng thôi, đừng xúc động quá.'); ZX('ev_mualai0', 'Dạ sếp không bán thiệt hả sếp?|Không. Bán rồi ai cho {x} chọc.|Dạ, vậy em cho sếp chọc thêm một câu miễn phí.');
+Z('ev_dau0', 'Cái nồi mì nhà mình nổi tiếng hơn tui.|Nó có nền tảng mà.|Nền tảng là cái bếp ga mini đó.'); Z('ev_dau1', 'Một triệu người coi hình cái nồi mì.|Có ai hỏi thăm mình không?|Có, hỏi mua nồi ở đâu.');
+
+Z('veo_xa', 'Vèo đông hơn mình nhiều quá rồi.|Bao nhiêu?|Đừng hỏi số, hỏi là tui phải mở ra coi lại.|Thôi, coi việc trước mặt đi.', ); Z('veo_xa', 'Bên Vèo chạy nhanh dữ thần.|Chạy nhanh thì mau mệt.|Mong vậy, chứ giờ người mệt là tui nè.');
+ZX('veo_xa', 'Sếp ơi, Vèo bỏ xa mình rồi, làm sao giờ ạ?|Làm cho sản phẩm tốt lên, từng chút một.|Dạ. Em đi làm từng chút, mà làm lẹ.'); ZX('veo_xa', 'Dạ sếp, em mới đếm lại, Vèo hơn mình nhiều lắm.|Đếm lại lần nữa cũng vậy thôi, làm đi em.|Dạ, em đếm lỗi để sửa thay cho đếm Vèo.');
+Z('veo_kip', 'Đuổi kịp Vèo rồi kìa!|Thiệt không?|Thiệt. Giờ ai mới là người ngửi khói.'); ZX('veo_kip', 'Sếp, mình rút ngắn khoảng cách với Vèo rồi ạ.|Mọi người giỏi quá.|Dạ, tụi em biết, mà nghe sếp nói vẫn thích.');
