@@ -54,7 +54,9 @@ function thoaiShip(k, l, xong) {
   /* có từ hai nhân viên thì họ nói với nhau; chỉ còn một nhân viên với sếp thì dùng câu nói với sếp */
   const nv = l.filter(a => !a.s.boss), sep = l.find(a => a.s.boss), vs = !!sep && nv.length > 0 && (nv.length < 2 || R() < .25); l = vs ? [nv[0], sep] : nv.length ? nv : l;
   const c = { cty: G.co, thu: dowVN(), nuoc: pick(NUOC), a: l[0], b: l[1] || l[0], c: l[2] }; let ds = LOI[k].filter(m => !m.bo && (!m.khi || m.khi(c)) && (vs ? m.sep || !m.l.some(x => x[0] === 1) : !m.sep && (l.length > 1 || !m.l.some(x => x[0] === 1)))); if (vs && ds.some(m => m.sep)) ds = ds.filter(m => m.sep);
-  if (!l.length || !ds.length) return xong(); const moi = ds.filter(m => !daNoi.includes(m.id)), m = pick(moi.length ? moi : ds.sort((x, y) => daNoi.indexOf(x.id) - daNoi.indexOf(y.id)).slice(0, 2)), i = daNoi.indexOf(m.id); if (i >= 0) daNoi.splice(i, 1); daNoi.push(m.id);
+  /* lúc ra về, hơn nửa số chuyến anh kể tiếp chuyện dài; lúc tới và lúc lấy nước ưu tiên câu hợp trời mưa, nắng, thứ trong tuần */
+  const ke = k === 'ship_di' && !vs && l.length > 1 && (G.sl || 0) > 1 && R() < .55 && LOI.ship_ky.find(m => !daNoi.includes(m.id)); if (ke) ds = [ke];
+  if (!l.length || !ds.length) return xong(); const moi0 = ds.filter(m => !daNoi.includes(m.id)), hop = moi0.filter(m => m.khi), moi = hop.length && R() < .4 ? hop : moi0, m = pick(moi.length ? moi : ds.sort((x, y) => daNoi.indexOf(x.id) - daNoi.indexOf(y.id)).slice(0, 4)), i = daNoi.indexOf(m.id); if (i >= 0) daNoi.splice(i, 1); daNoi.push(m.id);
   const p = []; for (const [w] of m.l) p[w] = [c.a, c.b, c.c, S.sh][w]; S.talk = { p, l: m.l, c, i: 0, t: .2, m: {}, k, xong, cho: 0 }; S.gh.doi = m.doi; S.gh.cap = [c.a, c.b];
 }
 function stepShip(dt) {

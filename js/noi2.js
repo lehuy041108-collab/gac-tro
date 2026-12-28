@@ -173,10 +173,10 @@ C('ship_nham', '3>Ủa sao ly này không ghi tên?|0>Chắc ly đó của ngư�
 C('ship_toi', '3>Xin chào cả nhà, trà tới mà người cũng tới luôn!|0>Bữa nay anh chạy lẹ ghê.|3>Tại đèn xanh nó thương tui.');
 C('ship_toi', '3>Đơn {cty} đúng không? Tui thuộc địa chỉ này hơn địa chỉ nhà rồi.|0>Vậy bữa nào rảnh ghé chơi nha.|3>Ghé hoài đây nè.', { khi: () => (G.sl || 0) > 3 });
 C('ship_toi', '3>Bữa nay lên thang máy nha, sang dữ ta.|0>Hồi đó anh leo cầu thang thở quá trời.|3>Giờ hết thở luôn, mà nhớ cái cầu thang ghê.', { khi: () => G.stage > 1 });
-C('ship_toi', '3>Tui thấy bảng tên công ty ngoài đường rồi nha, bự ghê!|0>Anh thấy đẹp không?|3>Đẹp, tui chụp gửi vợ nói "mối ruột của anh đó".', { khi: () => G.stage > 1 });
-C('ship_di', '3>Thôi tui chạy, chiều nay rước con đi học võ.|0>Bé lên đai gì rồi anh?|3>Đai trắng, mà ở nhà nó đánh tui đai đen.');
+C('ship_toi', '3>Tui thấy bảng tên công ty ngoài đường rồi nha, bự ghê!|0>Anh thấy đẹp không?|3>Đẹp, tui chụp gửi má, nói "mối ruột của con đó".', { khi: () => G.stage > 1 });
+C('ship_di', '3>Thôi tui chạy, chiều nay rước thằng cháu đi học võ.|0>Bé lên đai gì rồi anh?|3>Đai trắng, mà ở nhà nó đánh tui đai đen.');
 C('ship_di', '3>Tui đi nha, mấy guộc nhớ uống nước lọc nữa đó.|0>Trời, người giao trà sữa mà khuyên uống nước lọc.|3>Có tâm nó vậy.');
-C('ship_di', '3>Vợ tui đang xài app của mấy guộc đó.|0>Thiệt hả, chị thấy sao?|3>Khen. Mà nói chữ hơi nhỏ, tui méc giùm.|0>Để tụi em sửa liền.', { khi: () => G.prods.some(p => p.v) });
+C('ship_di', '3>Má tui đang xài app của mấy guộc đó.|0>Thiệt hả, bác thấy sao ạ?|3>Khen. Mà nói chữ hơi nhỏ, tui méc giùm.|0>Để tụi em sửa liền.', { khi: () => G.prods.some(p => p.v) });
 
 /* ---------- phòng ban ---------- */
 C('nhan_nb', 'Có việc lớn của công ty kìa, bên {khach}.|Việc này dài hơi đó.|Vậy chia nhau làm, mỗi bữa một ít.');
